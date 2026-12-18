@@ -1,0 +1,528 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <!-- スマホでも見やすくする設定 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Christmas ToDo List 🎄</title>
+
+    <style>
+        /* =================================
+           1. 見た目（CSS）
+        ================================= */
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family:
+                "Yu Gothic",
+                "Meiryo",
+                sans-serif;
+            background: linear-gradient(
+                135deg,
+                #e8f3e9,
+                #fff5f2,
+                #f9edcf
+            );
+            color: #333;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            border: 2px solid #b52b35;
+            box-shadow: 0 5px 18px #00000018;
+        }
+
+        h1 {
+            text-align: center;
+            color: #17633c;
+            font-size: 27px;
+            margin-top: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+        }
+
+        /* 現在の日時 */
+        .clock {
+            text-align: center;
+            background: #17633c;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .clock p {
+            margin: 5px;
+        }
+
+        #date {
+            font-size: 15px;
+        }
+
+        #time {
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        /* 入力欄と追加ボタン */
+        .input-area {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #999;
+            border-radius: 6px;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            font-size: 16px;
+            border: 1px solid #999;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            background: #eeeeee;
+            border: 1px solid #999;
+            border-radius: 6px;
+            padding: 10px 15px;
+            font-size: 15px;
+            cursor: pointer;
+            color: #222;
+            min-height: 44px;
+        }
+
+        button:hover {
+            background: #d5d5d5;
+        }
+
+        .add-button {
+            background: #b52b35;
+            color: white;
+            border: none;
+        }
+
+        .add-button:hover {
+            background: #8f1d27;
+        }
+
+        /* フォーカスを分かりやすくする */
+        input:focus,
+        button:focus,
+        input[type="checkbox"]:focus {
+            outline: 3px solid #e6a800;
+            outline-offset: 3px;
+        }
+
+        /* 期限の見出し */
+        .deadline-label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #17633c;
+        }
+
+        /* ToDo一覧 */
+        #todo-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 3px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .todo-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            cursor: pointer;
+            accent-color: #17633c;
+        }
+
+        .todo-text {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .todo-text.completed {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .todo-deadline {
+            display: block;
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .delete-button {
+            color: #a51e2b;
+            padding: 8px 10px;
+            flex-shrink: 0;
+        }
+
+        /* 件数表示 */
+        .count {
+            text-align: center;
+            margin-top: 20px;
+            color: #17633c;
+            font-weight: bold;
+        }
+
+        /* ToDoがない場合 */
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 25px 5px;
+            line-height: 1.8;
+        }
+
+        /* 飾り */
+        .decoration {
+            text-align: center;
+            font-size: 25px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 18px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .input-area button {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =================================
+         2. 画面の部品（HTML）
+    ================================= -->
+
+    <main class="container">
+
+        <h1>🎄 Christmas ToDo 🎄</h1>
+
+        <p class="subtitle">
+            素敵なクリスマスに向けて予定を整理しよう！
+        </p>
+
+        <!-- 現在の日時を表示 -->
+        <div class="clock" aria-label="現在の日時">
+            <p id="date"></p>
+            <p id="time"></p>
+        </div>
+
+        <!-- ToDo入力フォーム -->
+        <form id="todo-form">
+
+            <div class="input-area">
+                <input
+                    type="text"
+                    id="todo-input"
+                    placeholder="やることを入力"
+                    aria-label="やることを入力"
+                    autocomplete="off"
+                >
+
+                <button type="submit" class="add-button">
+                    追加
+                </button>
+            </div>
+
+            <!-- カレンダーで期限を設定 -->
+            <label for="deadline" class="deadline-label">
+                📅 期限を設定する（任意）
+            </label>
+
+            <input
+                type="date"
+                id="deadline"
+                aria-label="ToDoの期限"
+            >
+
+        </form>
+
+        <!-- ToDo一覧 -->
+        <ul id="todo-list"></ul>
+
+        <!-- 残り件数 -->
+        <p id="count" class="count"></p>
+
+        <div class="decoration">
+            🎁 ❄️ ⭐ ❄️ 🎁
+        </div>
+
+    </main>
+
+    <!-- =================================
+         3. 動き（JavaScript）
+    ================================= -->
+
+    <script>
+
+        // ToDoを保存する配列
+        let todos = [];
+
+        // HTMLの部品を取得
+        const form = document.getElementById("todo-form");
+        const input = document.getElementById("todo-input");
+        const deadlineInput = document.getElementById("deadline");
+        const todoList = document.getElementById("todo-list");
+        const count = document.getElementById("count");
+
+        // localStorageから読み込む
+        function loadTodos() {
+            try {
+                const saved = localStorage.getItem("christmasTodos");
+
+                if (saved) {
+                    const data = JSON.parse(saved);
+
+                    if (Array.isArray(data)) {
+                        todos = data.filter(todo =>
+                            todo &&
+                            typeof todo.text === "string" &&
+                            typeof todo.completed === "boolean" &&
+                            typeof todo.id === "number"
+                        );
+                    }
+                }
+            } catch (error) {
+                // 読み込みに失敗してもアプリを動かす
+                todos = [];
+            }
+        }
+
+        // localStorageに保存する
+        function saveTodos() {
+            try {
+                localStorage.setItem(
+                    "christmasTodos",
+                    JSON.stringify(todos)
+                );
+            } catch (error) {
+                // 保存に失敗してもアプリを止めない
+                console.log("保存できませんでした");
+            }
+        }
+
+        // ToDoを画面に表示する
+        function renderTodos() {
+
+            // 一度一覧を空にする
+            todoList.innerHTML = "";
+
+            // ToDoが0件の場合
+            if (todos.length === 0) {
+                const message = document.createElement("li");
+                message.className = "empty";
+                message.textContent =
+                    "まだやることがありません。上の欄に入力して追加しましょう。";
+
+                todoList.appendChild(message);
+
+                count.textContent = "";
+                return;
+            }
+
+            // 未完了の数を数える
+            let remaining = todos.filter(
+                todo => !todo.completed
+            ).length;
+
+            // ToDoを1件ずつ表示する
+            todos.forEach(function(todo) {
+
+                const li = document.createElement("li");
+                li.className = "todo-item";
+
+                // チェックボックス
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = todo.completed;
+                checkbox.setAttribute(
+                    "aria-label",
+                    todo.text + "を完了にする"
+                );
+
+                checkbox.addEventListener("change", function() {
+                    todo.completed = checkbox.checked;
+                    saveTodos();
+                    renderTodos();
+                });
+
+                // やることの文字と期限
+                const textArea = document.createElement("div");
+                textArea.className = "todo-text";
+
+                const text = document.createElement("span");
+
+                // textContentを使って安全に文字を表示
+                text.textContent = todo.text;
+
+                if (todo.completed) {
+                    textArea.classList.add("completed");
+                }
+
+                textArea.appendChild(text);
+
+                // 期限が設定されている場合
+                if (todo.deadline) {
+                    const date = document.createElement("span");
+                    date.className = "todo-deadline";
+                    date.textContent = "📅 期限：" + todo.deadline;
+                    textArea.appendChild(date);
+                }
+
+                // 削除ボタン
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "削除";
+                deleteButton.className = "delete-button";
+
+                deleteButton.addEventListener("click", function() {
+
+                    todos = todos.filter(
+                        item => item.id !== todo.id
+                    );
+
+                    saveTodos();
+                    renderTodos();
+                });
+
+                // 一覧に追加
+                li.appendChild(checkbox);
+                li.appendChild(textArea);
+                li.appendChild(deleteButton);
+
+                todoList.appendChild(li);
+            });
+
+            // 件数を表示
+            count.textContent =
+                "残り " + remaining +
+                " 件（全部で " + todos.length + " 件）";
+        }
+
+        // 追加ボタンまたはEnterキーで追加
+        form.addEventListener("submit", function(event) {
+
+            // ページの再読み込みを防ぐ
+            event.preventDefault();
+
+            // 前後の空白を取り除く
+            const text = input.value.trim();
+
+            // 空欄なら追加しない
+            if (text === "") {
+                input.focus();
+                return;
+            }
+
+            // 新しいToDoを作成
+            const newTodo = {
+                id: Date.now() + Math.random(),
+                text: text,
+                completed: false,
+                deadline: deadlineInput.value
+            };
+
+            // 配列に追加
+            todos.push(newTodo);
+
+            // 保存して画面を更新
+            saveTodos();
+            renderTodos();
+
+            // 入力欄と期限を空にする
+            input.value = "";
+            deadlineInput.value = "";
+
+            // 続けて入力できるようにする
+            input.focus();
+        });
+
+        // 現在の日時を表示する
+        function updateClock() {
+
+            const now = new Date();
+
+            // 日付を表示
+            const dateText = now.toLocaleDateString(
+                "ja-JP",
+                {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    weekday: "long"
+                }
+            );
+
+            // 時刻を表示
+            const timeText = now.toLocaleTimeString(
+                "ja-JP",
+                {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit"
+                }
+            );
+
+            document.getElementById("date").textContent = dateText;
+            document.getElementById("time").textContent = timeText;
+        }
+
+        // 最初に保存データを読み込む
+        loadTodos();
+
+        // 最初の一覧を表示
+        renderTodos();
+
+        // 時計をすぐに表示
+        updateClock();
+
+        // 1秒ごとに時計を更新
+        setInterval(updateClock, 1000);
+
+    </script>
+
+</body>
+</html>
